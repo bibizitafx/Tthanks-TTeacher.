@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Thanks Teacher 🌻</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&family=Dancing+Script:wght@500&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+    margin:0;
+    font-family:'Quicksand',sans-serif;
+    background:linear-gradient(180deg,#a8dadc,#fefae0);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow-x:hidden;
+}
+
+.container{
+    width:90%;
+    max-width:420px;
+    background:rgba(255,255,255,0.6);
+    backdrop-filter:blur(10px);
+    border-radius:30px;
+    padding:25px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+    text-align:center;
+}
+
+h1{
+    font-family:'Dancing Script',cursive;
+    color:#ffb703;
+    font-size:40px;
+    margin-bottom:5px;
+}
+
+.subtitle{
+    color:#555;
+    margin-bottom:20px;
+}
+
+#sunflower{
+    font-size:70px;
+    transition:0.5s;
+    margin-bottom:15px;
+}
+
+textarea{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:15px;
+    resize:none;
+    font-family:'Quicksand',sans-serif;
+    font-size:15px;
+    box-sizing:border-box;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:15px;
+    background:linear-gradient(45deg,#ffb703,#fb8500);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.03);
+}
+
+#floatingMessage{
+    margin-top:20px;
+    background:white;
+    padding:15px;
+    border-radius:15px;
+    display:none;
+    animation:fadeIn 1s;
+}
+
+.messagesContainer{
+    margin-top:20px;
+    display:none;
+}
+
+.message{
+    background:white;
+    padding:12px;
+    border-radius:15px;
+    margin-top:10px;
+    text-align:left;
+    animation:fadeIn 0.5s;
+}
+
+.counter{
+    margin-top:10px;
+    color:#666;
+    font-size:14px;
+}
+
+@keyframes fadeIn{
+    from{
+        opacity:0;
+        transform:translateY(10px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🌻 Thanks Teacher</h1>
+
+<div class="subtitle">
+Cada mensagem ajuda o girassol a crescer 💛
+</div>
+
+<div id="sunflower">🌱</div>
+
+<div class="counter">
+Mensagens enviadas: <span id="messageCount">0</span>
+</div>
+
+<textarea id="messageInput" rows="4" placeholder="Escreva sua mensagem..."></textarea>
+
+<button onclick="sendMessage()">Enviar 💌</button>
+
+<div id="floatingMessage"></div>
+
+<button onclick="toggleMessages()">
+Ver todas as mensagens 🌻
+</button>
+
+<div class="messagesContainer" id="messages"></div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDtWIf-WXSxhtmrPMuefEOT1eEDHwkvlIQ",
+  authDomain: "thanks-teacher.firebaseapp.com",
+  databaseURL: "https://thanks-teacher-default-rtdb.firebaseio.com",
+  projectId: "thanks-teacher",
+  storageBucket: "thanks-teacher.firebasestorage.app",
+  messagingSenderId: "654482281681",
+  appId: "1:654482281681:web:5e468f6f44d8d69e4ae1f0"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const sunflower = document.getElementById("sunflower");
+const floatingMessage = document.getElementById("floatingMessage");
+const countText = document.getElementById("messageCount");
+
+window.sendMessage = function(){
+
+    let input = document.getElementById("messageInput");
+    let msg = input.value.trim();
+
+    if(msg === "") return;
+
+    push(ref(db,"messages"),{
+        text:msg
+    });
+
+    input.value = "";
+}
+
+window.toggleMessages = function(){
+
+    let messages = document.getElementById("messages");
+
+    if(messages.style.display === "none" || messages.style.display === ""){
+        messages.style.display = "block";
+    } else{
+        messages.style.display = "none";
+    }
+}
+
+const messagesRef = ref(db,"messages");
+
+onValue(messagesRef,(snapshot)=>{
+
+    let container = document.getElementById("messages");
+    container.innerHTML = "";
+
+    let count = 0;
+
+    snapshot.forEach((child)=>{
+
+        count++;
+
+        let data = child.val();
+
+        let div = document.createElement("div");
+        div.className = "message";
+        div.innerText = data.text;
+
+        container.prepend(div);
+
+        floatingMessage.style.display = "block";
+        floatingMessage.innerText = data.text;
+
+        setTimeout(()=>{
+            floatingMessage.style.display = "none";
+        },10000);
+
+    });
+
+    countText.innerText = count;
+
+    if(count <= 3){
+        sunflower.innerText = "🌱";
+    }
+    else if(count <= 10){
+        sunflower.innerText = "🌿";
+    }
+    else if(count <= 20){
+        sunflower.innerText = "🌻";
+    }
+    else{
+        sunflower.innerText = "🌻✨";
+    }
+
+});
+
+</script>
+
+</body>
+</html>
